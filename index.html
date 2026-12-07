@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lola 13</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=DM+Sans:opsz,wght@9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE party for 13-year-olds: loud, quick, story-style
+   IDEA a phone "story": one full-colour card per moment of the day, tap to advance
+   PICTURE each card has its own moving scene: wheel and bulbs, funicular, coaster at sunset, city lights, steaming basket, car
+   COLOUR Avió red #d92b2b, Tibidabo green #0e7a4b, bulb yellow #ffd23f, night #15181c, white
+   TYPE Unbounded 800 display + DM Sans text
+   LAYOUT 9:16 stage centred; picture top, big time and text below; phone fills the screen */
+:root{color-scheme:dark;--r:#d92b2b;--g:#0e7a4b;--y:#ffd23f;--n:#15181c;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#4a0d10;color:#fff;font:16px/1.5 "DM Sans",system-ui,sans-serif;display:grid;place-items:center;overflow:hidden}
+.wrapx{display:grid;justify-items:center;gap:8px}
+.stage{position:relative;height:min(calc(100svh - 36px),177.8vw);aspect-ratio:9/16;container-type:size;border-radius:18px;overflow:hidden;background:var(--r);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+.hint{font-size:13px;color:#f3c9c6}
+html.cap body{background:#000}html.cap .stage{height:100vh;width:100vw;border-radius:0}html.cap .hint{display:none}
+#bars{position:absolute;top:3.2cqw;left:4cqw;right:4cqw;display:flex;gap:1.4cqw;z-index:3}
+#bars i{flex:1;height:1.1cqw;border-radius:2cqw;background:rgba(255,255,255,.35);overflow:hidden}
+#bars b{display:block;height:100%;width:0;background:#fff}
+.s{position:absolute;inset:0;display:none;flex-direction:column;padding:11cqw 7cqw 9cqw}
+.s.on{display:flex}
+.vis{flex:1 1 auto;position:relative;min-height:0}
+.vis>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.txt{flex:none}
+.t{font:800 17cqw/1 Unbounded,sans-serif;letter-spacing:-.04em;white-space:nowrap}
+.t.long{font-size:10.4cqw}
+h2{font:800 8.6cqw/1.05 Unbounded,sans-serif;letter-spacing:-.02em;margin:2.4cqw 0 2.6cqw;text-wrap:balance}
+p{font-size:4.9cqw;line-height:1.38;margin:0 0 2cqw;font-weight:500}
+p b{font-weight:700}
+.chip{display:inline-block;background:var(--y);color:var(--n);font-weight:700;font-size:4.2cqw;padding:1cqw 3cqw;border-radius:9cqw;margin-bottom:2cqw}
+.g{background:var(--g)}.y{background:var(--y);color:var(--n)}.n{background:var(--n)}.o{background:#e8552a}.rd{background:#b3161c}
+.bl{background:#1f5fa8}.sky{background:#d9eefb;color:#0d2240}.sky .chip{background:#0d2240;color:#fff}
+.wxbig{font:800 15cqw/1 Unbounded,sans-serif;letter-spacing:-.04em;white-space:nowrap}
+.fabra{color:inherit;text-decoration:none;display:flex;gap:2.6cqw;align-items:flex-start;margin-top:3cqw;background:#fff;border-radius:4cqw;padding:3cqw 3.6cqw;font-size:4.3cqw;line-height:1.3}
+.fabra b{font-weight:700}.fabra span:not(.live){display:block;font-size:3.6cqw;opacity:.75;margin-top:.6cqw}
+.live{flex:none;width:2.6cqw;height:2.6cqw;border-radius:50%;background:#e2352e;margin-top:1.2cqw}
+.on .live{animation:tw 1.2s ease-in-out infinite}
+.wxsrc{font-size:3.8cqw;opacity:.75}
+.on .drift{animation:drift 4s ease-in-out infinite}@keyframes drift{50%{transform:translateX(14px)}}
+.on .drop{animation:drop 1s linear infinite;animation-delay:var(--d,0s)}@keyframes drop{from{transform:translateY(-10px);opacity:0}30%{opacity:1}to{transform:translateY(40px);opacity:0}}
+.y .chip{background:var(--n);color:var(--y)}
+/* cover */
+.lola{font:800 27cqw/.86 Unbounded,sans-serif;letter-spacing:-.05em}
+.lola em{display:block;font-style:normal;color:var(--y);font-size:40cqw;line-height:.85}
+.sub{font:700 6.2cqw/1.2 "DM Sans",sans-serif;margin-top:3cqw;letter-spacing:-.01em}
+.date{font:600 4.8cqw/1.2 Unbounded,sans-serif;color:var(--y);margin:2cqw 0 3.4cqw}
+.trad{font-size:4.4cqw;line-height:1.4;background:rgba(0,0,0,.18);border-radius:4cqw;padding:3cqw 3.6cqw;margin:0}
+.list{list-style:none;padding:0;margin:3cqw 0 0;display:grid;gap:2.4cqw}
+.list li{background:rgba(255,255,255,.14);border-radius:4cqw;padding:3.4cqw 4cqw;font-size:5.2cqw;font-weight:700;line-height:1.25}
+.list li span{display:block;font-weight:500;font-size:4.2cqw;opacity:.85}
+.foot{font-size:4.3cqw;margin-top:4cqw;opacity:.92}
+/* motion: driven by script (paused, seeked) */
+.on .up{animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+.on .pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0s)}
+.on .fade{animation:fade .8s ease both;animation-delay:var(--d,0s)}
+@keyframes up{from{opacity:0;transform:translateY(7cqw)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.spin{transform-box:fill-box;transform-origin:center}
+.on .spin{animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.on .bulb{animation:tw 1.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes tw{50%{opacity:.25}}
+.on .sun{animation:sun 5.5s ease-in both}
+@keyframes sun{from{transform:translateY(-70px)}to{transform:translateY(60px)}}
+.on .skyA{animation:skyA 5.5s ease-in both}@keyframes skyA{from{stop-color:#ffb347}to{stop-color:#c2185b}}
+.on .win{animation:win .35s ease both;animation-delay:var(--d,0s)}
+@keyframes win{from{fill:#2a3038}to{fill:#ffd23f}}
+.on .steam{animation:steam 2.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes steam{0%{opacity:0;transform:translateY(20px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-40px)}}
+.on .lid{animation:lid 1.2s cubic-bezier(.3,1.4,.5,1) .4s both}
+@keyframes lid{from{transform:none}to{transform:translate(70px,-46px) rotate(18deg)}}
+.on .car{animation:car 1.6s cubic-bezier(.2,.8,.2,1) .2s both}
+@keyframes car{from{transform:translateX(-330px)}to{transform:none}}
+.on .beam{animation:fade .5s ease 1.6s both}
+.on .vin{animation:vin 1.2s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes vin{from{transform:translate(var(--fx),var(--fy));opacity:0}20%{opacity:1}to{transform:none;opacity:1}}
+.rotor{transform-box:fill-box;transform-origin:center}
+.on .rotor{animation:rotor .22s linear infinite}
+@keyframes rotor{50%{transform:scaleX(.12)}}
+.lift{transform-box:view-box}
+.on .lift{animation:lift 5s ease-in-out infinite}
+@keyframes lift{0%,10%{transform:none}50%,60%{transform:translateY(-150px)}100%{transform:none}}
+.boom{display:inline-block;font-weight:700;transform-origin:left center}
+.on .boom{animation:boom 1.4s ease both;animation-delay:1.5s}
+@keyframes boom{0%{opacity:0;transform:translateY(3cqw)}30%{opacity:1;transform:none}55%{transform:scale(1.28)}80%,100%{opacity:1;transform:none}}
+.s.on.shake{animation:shake .9s ease-in-out 2.65s both}
+@keyframes shake{0%,100%{transform:none}10%{transform:translate(-7px,3px) rotate(-1.2deg) scale(1.05)}20%{transform:translate(8px,-4px) rotate(1.2deg) scale(1.05)}30%{transform:translate(-8px,-2px) rotate(-1deg) scale(1.05)}40%{transform:translate(7px,4px) rotate(1deg) scale(1.05)}50%{transform:translate(-5px,2px) rotate(-.7deg) scale(1.04)}60%{transform:translate(5px,-3px) rotate(.6deg) scale(1.04)}70%{transform:translate(-3px,1px) rotate(-.3deg) scale(1.03)}85%{transform:translate(2px,-1px) scale(1.02)}}
+.maplink{cursor:pointer}.maplink:focus-visible rect{stroke:#ffd23f;stroke-width:3}
+.on .bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+</style>
+</head>
+<body>
+<div class="wrapx">
+<div class="stage" id="stage" role="region" aria-label="Invitació: aniversari de la Lola, 13 anys">
+  <div id="bars"></div>
+
+  <!-- 1 cover -->
+  <section class="s" data-ms="10500">
+    <div class="vis"><svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid meet">
+      <path d="M-20 40 Q 180 95 380 40" fill="none" stroke="#7a0f12" stroke-width="2"/>
+      <g id="bulbs"></g>
+      <g transform="translate(250 150)">
+        <path d="M-8 0 L-44 105 M8 0 L44 105" stroke="#fff" stroke-width="5"/>
+        <g class="spin"><circle r="78" fill="none" stroke="#fff" stroke-width="4"/><g id="spokes"></g><circle r="9" fill="#fff"/></g>
+      </g>
+      <g transform="translate(95 170)"><rect x="-30" y="10" width="60" height="80" fill="#15181c"/><rect x="-16" y="-26" width="32" height="40" fill="#15181c"/><path d="M-16 -26 Q0 -50 16 -26Z" fill="#15181c"/><rect x="-2" y="-70" width="4" height="26" fill="#15181c"/><circle class="bulb" cx="0" cy="-74" r="6" fill="#ffd23f"/></g>
+    </svg></div>
+    <div class="txt">
+      <div class="lola up">LOLA<em class="pop" style="--d:.35s">13</em></div>
+      <div class="sub up" style="--d:.9s">Cuca-Tibidabo-FanDimSum</div>
+      <div class="date up" style="--d:1.2s">Dissabte 12 de desembre</div>
+      <p class="trad up" style="--d:2.2s">Com ja és tradició, els pares podeu dedicar el dia a preparar el tió, l'Olentzero, el Pare Noel, els Reis o el que us calgui o us plagui.</p>
+    </div>
+  </section>
+
+  <!-- 2 trobada -->
+  <section class="s g" data-ms="9500">
+    <div class="vis"><svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet">
+      <path d="M-30 300 L-30 250 C 60 240 140 170 230 80 C 260 50 300 40 390 60 L390 300Z" fill="#0a5e39"/>
+      <path d="M-30 300 L-30 280 C 90 270 200 250 390 240 L390 300Z" fill="#084a2d"/>
+      <path id="fun" d="M40 270 L 265 62" stroke="#ffd23f" stroke-width="4" stroke-dasharray="9 8"/>
+      <g transform="translate(290 40)"><rect x="-22" y="8" width="44" height="30" fill="#15181c"/><rect x="-11" y="-18" width="22" height="28" fill="#15181c"/><rect x="-1.5" y="-44" width="3" height="26" fill="#15181c"/></g>
+      <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Funicular%20del%20Tibidabo%2C%20Pla%C3%A7a%20del%20Doctor%20Andreu%2C%20Barcelona" target="_blank" rel="noopener" aria-label="Obre el peu del funicular a Google Maps">
+        <g transform="translate(154 266)"><g class="pop" style="--d:1.2s">
+          <rect x="-90" y="-16" width="180" height="32" rx="16" fill="#fff"/>
+          <path d="M-72 9 C-72 9 -82 -1 -82 -6 A10 10 0 0 1 -62 -6 C-62 -1 -72 9 -72 9Z" fill="#e2352e"/><circle cx="-72" cy="-6" r="3.6" fill="#fff"/>
+          <text x="-55" y="4.5" font-family="DM Sans,sans-serif" font-weight="700" font-size="13" fill="#0e7a4b">Prem aquí per anar-hi</text>
+        </g></g></a>
+      <g><rect x="-30" y="-15" width="60" height="30" rx="9" fill="#fff" transform="rotate(-43)"/><g transform="rotate(-43)"><rect x="-21" y="-8" width="11" height="10" rx="2" fill="#0e7a4b"/><rect x="-6" y="-8" width="11" height="10" rx="2" fill="#0e7a4b"/><rect x="9" y="-8" width="11" height="10" rx="2" fill="#0e7a4b"/></g>
+        <animateMotion dur="4.2s" begin="0.6s" fill="freeze" path="M40 255 L 255 55" keyTimes="0;1" keySplines=".4 0 .2 1" calcMode="spline"/></g>
+    </svg></div>
+    <div class="txt">
+      <div class="t up">11:00</div>
+      <h2 class="up" style="--d:.15s">Trobada dels bitxos</h2>
+      <p class="up" style="--d:.35s"><b>Peu del funicular, plaça del Doctor Andreu</b> (al final de l'avinguda del Tibidabo).</p>
+      <p class="up" style="--d:.55s">Pares: Kiss &amp; Ride, deixeu-les i marxeu. Pugem amb la Cuca de Llum.</p>
+    </div>
+  </section>
+
+  <!-- 2b comencem -->
+  <section class="s bl shake" data-ms="9500">
+    <div class="vis"><svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid meet">
+      <g transform="translate(270 104)">
+        <path d="M-6 0 L-40 112 M6 0 L40 112" stroke="#fff" stroke-width="5"/>
+        <g class="spin"><circle r="72" fill="none" stroke="#fff" stroke-width="4"/><g id="spokes2"></g><circle r="8" fill="#fff"/></g>
+      </g>
+      <g transform="translate(150 0)" fill="#0d2240">
+        <rect x="-40" y="96" width="80" height="80"/><rect x="-52" y="70" width="24" height="106"/><rect x="28" y="70" width="24" height="106"/>
+        <path d="M-56 70 L-40 40 L-24 70Z M24 70 L40 40 L56 70Z"/><rect x="-12" y="62" width="24" height="40"/><path d="M-16 62 L0 30 L16 62Z"/>
+        <g fill="#ffd23f"><rect x="-44" y="88" width="8" height="12" rx="4"><animate attributeName="opacity" values="1;.2;1;1;.3;1" dur="2.3s" repeatCount="indefinite"/></rect>
+          <rect x="36" y="88" width="8" height="12" rx="4"><animate attributeName="opacity" values="1;1;.2;1" dur="1.7s" repeatCount="indefinite"/></rect>
+          <rect x="-4" y="74" width="8" height="12" rx="4"><animate attributeName="opacity" values=".3;1;1;.2;1" dur="2.9s" repeatCount="indefinite"/></rect></g>
+        <path d="M-10 176 L-10 150 Q0 138 10 150 L10 176Z" fill="#081628"/>
+      </g>
+      <g><g><path d="M0 0 Q-8 -10 -18 -6 Q-12 -2 -14 4 Q-6 0 0 4 Q6 0 14 4 Q12 -2 18 -6 Q8 -10 0 0Z" fill="#0d2240"><animateTransform attributeName="transform" type="scale" values="1 1;1 -.6;1 1" dur=".3s" repeatCount="indefinite"/></path></g>
+        <animateMotion dur="5s" repeatCount="indefinite" path="M60 40 C 110 10 170 60 220 30 C 260 10 300 40 340 20"/></g>
+      <ellipse cx="88" cy="214" rx="84" ry="24" fill="#dff3ff" stroke="#fff" stroke-width="4"/>
+      <g id="skaters"></g>
+    </svg></div>
+    <div class="txt">
+      <div class="t up">11:30</div>
+      <h2 class="up" style="--d:.15s">Comencem al parc</h2>
+      <p class="up" style="--d:.35s">Pista de gel, la noria, el castell del terror… <span class="boom">i que tremoli el Tibidabo.</span></p>
+    </div>
+  </section>
+
+
+  <!-- 3 dinar -->
+  <section class="s y" data-ms="9000">
+    <div class="vis"><svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid meet">
+      <g transform="translate(160 150)"><g class="pop" style="--d:.15s">
+        <ellipse cx="0" cy="8" rx="104" ry="70" fill="#15181c" opacity=".12"/>
+        <ellipse cx="0" cy="0" rx="104" ry="70" fill="#fff"/><ellipse cx="0" cy="0" rx="72" ry="47" fill="none" stroke="#f0e2b6" stroke-width="5"/>
+        <g fill="#15181c"><rect x="-150" y="-62" width="8" height="128" rx="4"/><rect x="-160" y="-62" width="4" height="40" rx="2"/><rect x="-136" y="-62" width="4" height="40" rx="2"/><rect x="-148" y="-62" width="4" height="40" rx="2"/>
+        <path d="M140 -64 Q160 -40 150 0 L150 64 Q150 70 144 70 Q138 70 138 64Z"/></g>
+      </g></g>
+      <g transform="translate(300 58)"><g class="pop" style="--d:.7s">
+        <circle r="44" fill="#fff" stroke="#d92b2b" stroke-width="7"/>
+        <line x1="0" y1="30" x2="0" y2="-30" stroke="#c9762a" stroke-width="4" stroke-linecap="round"/>
+        <g fill="#c9762a"><ellipse cx="-8" cy="-18" rx="5" ry="9" transform="rotate(-30 -8 -18)"/><ellipse cx="8" cy="-18" rx="5" ry="9" transform="rotate(30 8 -18)"/><ellipse cx="-8" cy="-2" rx="5" ry="9" transform="rotate(-30 -8 -2)"/><ellipse cx="8" cy="-2" rx="5" ry="9" transform="rotate(30 8 -2)"/><ellipse cx="-8" cy="14" rx="5" ry="9" transform="rotate(-30 -8 14)"/><ellipse cx="8" cy="14" rx="5" ry="9" transform="rotate(30 8 14)"/><ellipse cx="0" cy="-30" rx="4" ry="8"/></g>
+        <line x1="-30" y1="30" x2="30" y2="-30" stroke="#d92b2b" stroke-width="7" stroke-linecap="round"/>
+      </g></g>
+    </svg></div>
+    <div class="txt">
+      <div class="t up">14:00</div>
+      <h2 class="up" style="--d:.15s">Dinar a dalt de tot</h2>
+      <p class="up" style="--d:.35s">Dinem en algun dels restaurants del parc.</p>
+      <p class="up" style="--d:.6s"><span class="chip">Menú per a celíaques confirmat</span></p>
+    </div>
+  </section>
+
+  <!-- 3b tarda -->
+  <section class="s" data-ms="8500">
+    <div class="vis"><svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid meet">
+      <rect x="-40" y="222" width="440" height="50" fill="#a51d22"/>
+      <g fill="#15181c"><rect x="66" y="62" width="9" height="162"/><rect x="58" y="56" width="25" height="10" rx="3"/></g>
+      <line id="avioCable" x1="70" y1="62" x2="120" y2="120" stroke="#15181c" stroke-width="2"/>
+      <g id="avio"><g id="avioFlip"><g transform="translate(0 0)">
+        <ellipse cx="0" cy="0" rx="20" ry="7" fill="#fff"/><rect x="-6" y="-2" width="12" height="22" rx="3" fill="#ffd23f" transform="rotate(0)"/><rect x="-6" y="-20" width="12" height="18" rx="3" fill="#ffd23f"/>
+        <path d="M-20 0 L-28 -12 L-16 -4Z" fill="#ffd23f"/><rect x="19" y="-9" width="3" height="18" rx="1.5" fill="#15181c"/><circle cx="8" cy="-1" r="3" fill="#15181c"/>
+      </g></g></g>
+      <g fill="#15181c"><rect x="168" y="22" width="10" height="202"/><rect x="160" y="16" width="26" height="9" rx="3"/></g>
+      <g class="lift"><g transform="translate(173 196)">
+        <ellipse cx="0" cy="8" rx="34" ry="8" fill="#ffd23f"/><rect x="-34" y="-8" width="68" height="16" fill="#fff"/><ellipse cx="0" cy="-8" rx="34" ry="8" fill="#ffd23f"/>
+        <g fill="#15181c"><rect x="-24" y="-4" width="8" height="9" rx="2"/><rect x="-8" y="-4" width="8" height="9" rx="2"/><rect x="8" y="-4" width="8" height="9" rx="2"/></g>
+      </g></g>
+      <g transform="translate(205 112) scale(.45)">
+        <g id="posts"></g>
+        <path d="M-10 200 C 30 200 45 60 90 60 C 135 60 135 200 175 200 C 205 200 215 120 245 120 C 275 120 285 200 330 200 L 380 200" fill="none" stroke="#fff" stroke-width="9"/>
+        <g><rect x="-20" y="-15" width="40" height="20" rx="6" fill="#ffd23f"/><circle cx="-10" cy="6" r="5" fill="#15181c"/><circle cx="10" cy="6" r="5" fill="#15181c"/>
+          <animateMotion dur="2.4s" repeatCount="indefinite" rotate="auto" path="M-10 190 C 30 190 45 50 90 50 C 135 50 135 190 175 190 C 205 190 215 110 245 110 C 275 110 285 190 330 190 L 380 190"/></g>
+      </g>
+    </svg></div>
+    <div class="txt">
+      <div class="t up">15:00</div>
+      <h2 class="up" style="--d:.15s">Seguim gaudint del parc</h2>
+      <p class="up" style="--d:.35s">Muntanya russa, l'Avió, la Talaia… Tota la tarda per a les atraccions.</p>
+    </div>
+  </section>
+
+  <!-- 4 posta -->
+  <section class="s o" data-ms="9500">
+    <div class="vis"><svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet">
+      <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop class="skyA" offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><clipPath id="cl"><rect x="0" y="0" width="360" height="300" rx="22"/></clipPath></defs>
+      <g clip-path="url(#cl)"><rect width="360" height="300" fill="url(#sk)"/>
+      <circle class="sun" cx="250" cy="170" r="48" fill="#fff3c4"/>
+      <path d="M0 300 L0 230 C 70 210 140 160 210 150 C 270 142 320 180 360 200 L360 300Z" fill="#8f1d1f"/>
+      <g transform="translate(110 178)" fill="#15181c">
+        <rect x="-50" y="-26" width="120" height="7" rx="3"/><rect x="-50" y="-6" width="120" height="7" rx="3"/><rect x="-44" y="0" width="6" height="22"/><rect x="60" y="0" width="6" height="22"/>
+        <g><circle cx="-20" cy="-44" r="9"><animateTransform attributeName="transform" type="translate" values="0 0;0 -2.5;0 0" dur="1.1s" repeatCount="indefinite"/></circle>
+          <path d="M-31 -6 Q-31 -34 -20 -34 Q-9 -34 -9 -6Z"/>
+          <line x1="-12" y1="-28" x2="4" y2="-50" stroke="#15181c" stroke-width="5" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="-12 -12 -28;14 -12 -28;-12 -12 -28" dur="1.4s" repeatCount="indefinite"/></line></g>
+        <g><circle cx="20" cy="-46" r="9"/><path d="M9 -6 Q9 -36 20 -36 Q31 -36 31 -6Z"/>
+          <line x1="12" y1="-30" x2="6" y2="-50" stroke="#15181c" stroke-width="5" stroke-linecap="round"><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.25;.45;.5;1" dur="6s" fill="freeze"/></line>
+          <line x1="28" y1="-30" x2="34" y2="-50" stroke="#15181c" stroke-width="5" stroke-linecap="round"><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.25;.45;.5;1" dur="6s" fill="freeze"/></line>
+          <animateTransform attributeName="transform" type="rotate" values="0 20 -14;0 20 -14;90 20 -14;90 20 -14" keyTimes="0;.45;.58;1" dur="6s" fill="freeze"/></g>
+        <g opacity="0" font-family="Unbounded,sans-serif" font-weight="800"><animate attributeName="opacity" from="0" to="1" begin="3.6s" dur=".4s" fill="freeze"/>
+          <g><animateTransform attributeName="transform" type="translate" values="0 0;3 -6;0 0" dur="1.6s" repeatCount="indefinite"/>
+          <text x="54" y="-34" font-size="11">z</text><text x="63" y="-44" font-size="14">z</text><text x="74" y="-56" font-size="18">Z</text></g></g>
+      </g></g>
+    </svg></div>
+    <div class="txt">
+      <div class="t up">17:20</div>
+      <h2 class="up" style="--d:.15s">Posta de sol</h2>
+      <p class="up" style="--d:.35s">Les que estiguin cansades o prefereixin seure una estona veuran com es pon el sol des del cim.</p>
+    </div>
+  </section>
+
+  <!-- 5 baixada -->
+  <section class="s n" data-ms="8500">
+    <div class="vis"><svg viewBox="0 0 360 280" preserveAspectRatio="xMidYMid meet"><g id="city"></g>
+      <g transform="translate(290 64)">
+        <circle r="32" fill="#fff6d6"/><circle cx="16" cy="-10" r="28" fill="#15181c"/>
+        <path d="M-27 -15 Q-20 -21 -12 -16" fill="none" stroke="#15181c" stroke-width="2.5" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0 0;0 -3" begin="1.6s" dur=".25s" fill="freeze"/></path>
+        <circle cx="-18" cy="-4" r="3.4" fill="#15181c"><animate attributeName="cx" values="-18;-21" begin=".6s" dur=".6s" fill="freeze"/></circle>
+        <path d="M-23 -6 L-13 -6" stroke="#fff6d6" stroke-width="3.5"/>
+        <path d="M-26 11 Q-20 15 -14 9" fill="none" stroke="#15181c" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(166 28)"><g class="pop" style="--d:1.8s">
+        <rect x="-92" y="-17" width="184" height="34" rx="14" fill="#fff6d6"/><path d="M84 4 L104 18 L78 14Z" fill="#fff6d6"/>
+        <text x="0" y="5.5" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="15" fill="#15181c">Fora, bitxos: ara mano jo.</text>
+      </g></g>
+      <path d="M0 6 L200 120" stroke="#ffd23f" stroke-width="3" stroke-dasharray="8 7"/>
+      <g><g transform="rotate(30)"><rect x="-24" y="-12" width="48" height="24" rx="7" fill="#fff"/><rect x="-17" y="-6" width="9" height="8" rx="2" fill="#15181c"/><rect x="-4" y="-6" width="9" height="8" rx="2" fill="#15181c"/><rect x="9" y="-6" width="9" height="8" rx="2" fill="#15181c"/></g>
+        <animateMotion dur="4s" begin="0.3s" fill="freeze" path="M10 0 L 185 100"/></g>
+    </svg></div>
+    <div class="txt">
+      <div class="t up">18:00</div>
+      <h2 class="up" style="--d:.15s">Baixada</h2>
+      <p class="up" style="--d:.35s">Amb la Cuca i Barcelona il·luminada.</p>
+    </div>
+  </section>
+
+  <!-- 6 fan dim sum -->
+  <section class="s rd" data-ms="9500">
+    <div class="vis"><svg viewBox="0 0 360 280" preserveAspectRatio="xMidYMid meet">
+      <g transform="translate(180 200)">
+        <path class="steam" style="--d:0s" d="M-40 -40 C -55 -70 -25 -85 -40 -115" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0"/>
+        <path class="steam" style="--d:.7s" d="M0 -45 C -15 -75 15 -90 0 -125" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0"/>
+        <path class="steam" style="--d:1.4s" d="M40 -40 C 25 -70 55 -85 40 -115" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0"/>
+        <ellipse cx="0" cy="-30" rx="110" ry="26" fill="#f6e7c8"/>
+        <g fill="#fffaf0" stroke="#e6d3ad" stroke-width="2"><path d="M-70 -30 Q-70 -62 -45 -62 Q-20 -62 -20 -30Z"/><path d="M-22 -30 Q-22 -66 2 -66 Q26 -66 26 -30Z"/><path d="M24 -30 Q24 -62 48 -62 Q72 -62 72 -30Z"/></g>
+        <path d="M-110 -30 L-104 30 Q0 50 104 30 L110 -30 Q0 -6 -110 -30Z" fill="#d9a85b"/>
+        <path d="M-108 -12 Q0 12 108 -12" fill="none" stroke="#b07d33" stroke-width="4"/><path d="M-106 8 Q0 30 106 8" fill="none" stroke="#b07d33" stroke-width="4"/>
+        <g class="lid"><ellipse cx="0" cy="-34" rx="114" ry="28" fill="#e2b56a"/><path d="M-90 -36 Q0 -8 90 -36" fill="none" stroke="#b07d33" stroke-width="3"/><rect x="-14" y="-62" width="28" height="12" rx="5" fill="#b07d33"/></g>
+      </g>
+    </svg></div>
+    <div class="txt">
+      <div class="t up">20:00</div>
+      <h2 class="up" style="--d:.15s">Sopar al Fan Dim Sum</h2>
+      <p class="up" style="--d:.35s"><span class="chip">El restaurant preferit de la Lola</span></p>
+      <p class="up" style="--d:.55s"><b>Carrer de Laforja 128</b><br>Sant Gervasi–Galvany, Barcelona</p>
+    </div>
+  </section>
+
+  <!-- 7 recollida -->
+  <section class="s y" data-ms="11000">
+    <div class="vis"><svg viewBox="0 0 360 280" preserveAspectRatio="xMidYMid meet">
+      <rect x="-40" y="252" width="440" height="6" fill="#15181c" opacity=".25"/>
+      <g class="vin" style="--d:1.9s;--fx:0px;--fy:240px"><g transform="translate(70 92)"><g class="bob">
+        <path d="M0 -62 C 40 -62 50 -24 30 4 L 12 26 L -12 26 L -30 4 C -50 -24 -40 -62 0 -62Z" fill="#d92b2b"/>
+        <path d="M0 -62 C 14 -62 18 -24 10 4 L 4 26 L -4 26 L -10 4 C -18 -24 -14 -62 0 -62Z" fill="#fff"/>
+        <path d="M-12 26 L-9 42 M12 26 L9 42" stroke="#15181c" stroke-width="2"/><rect x="-11" y="42" width="22" height="16" rx="2" fill="#8a5a2b"/>
+      </g></g></g>
+      <g class="vin" style="--d:1.2s;--fx:220px;--fy:-160px"><g transform="translate(262 70)">
+        <rect class="rotor" x="-62" y="-30" width="124" height="5" rx="2" fill="#15181c"/><rect x="-3" y="-27" width="6" height="10" fill="#15181c"/>
+        <path d="M-40 -16 Q-40 -20 -20 -20 L 20 -20 Q 40 -20 40 0 Q 40 14 20 14 L -20 14 Q -40 14 -40 -16Z" fill="#0e7a4b"/>
+        <path d="M-30 -14 L -6 -14 L -6 2 L -34 2Z" fill="#cfe9f4"/>
+        <rect x="38" y="-8" width="56" height="7" rx="3" fill="#0e7a4b"/><circle class="spin" cx="94" cy="-5" r="10" fill="none" stroke="#15181c" stroke-width="3" stroke-dasharray="10 6"/>
+        <path d="M-30 26 L 30 26 M-18 14 L-22 26 M18 14 L22 26" stroke="#15181c" stroke-width="4" stroke-linecap="round"/>
+      </g></g>
+      <g class="vin" style="--d:.2s;--fx:-330px;--fy:0px"><g transform="translate(110 222) scale(.78)">
+        <path d="M-110 30 L-110 0 Q-104 -16 -80 -18 L-40 -52 Q-30 -60 -10 -60 L50 -60 Q68 -60 80 -46 L104 -18 Q120 -16 122 4 L122 30Z" fill="#d92b2b"/>
+        <path d="M-34 -22 L-6 -50 L28 -50 L28 -22Z M36 -22 L36 -50 L56 -50 Q66 -50 74 -40 L88 -22Z" fill="#15181c" opacity=".85"/>
+        <rect x="108" y="4" width="14" height="10" rx="3" fill="#fff6d6"/>
+        <circle cx="-66" cy="32" r="22" fill="#15181c"/><circle cx="-66" cy="32" r="9" fill="#ccc"/><circle cx="78" cy="32" r="22" fill="#15181c"/><circle cx="78" cy="32" r="9" fill="#ccc"/>
+      </g></g>
+      <g class="vin" style="--d:.7s;--fx:240px;--fy:0px"><g transform="translate(286 226)">
+        <circle cx="-30" cy="12" r="15" fill="#15181c"/><circle cx="-30" cy="12" r="6" fill="#ccc"/><circle cx="32" cy="12" r="15" fill="#15181c"/><circle cx="32" cy="12" r="6" fill="#ccc"/>
+        <path d="M-30 12 L-10 -8 L 22 -8 L 32 12" fill="none" stroke="#0e7a4b" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M-14 -10 Q 2 -24 22 -12 L 22 -6 L -14 -6Z" fill="#0e7a4b"/><path d="M-36 -18 L-22 -10" stroke="#15181c" stroke-width="4" stroke-linecap="round"/>
+        <path d="M4 -10 L 0 -34 L -14 -30" fill="none" stroke="#15181c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="2" cy="-44" r="10" fill="#d92b2b"/><path d="M-6 -46 L 8 -46" stroke="#cfe9f4" stroke-width="4"/>
+      </g></g>
+    </svg></div>
+    <div class="txt">
+      <div class="t long up">21:30–22:00</div>
+      <h2 class="up" style="--d:.15s">Recollida dels bitxos</h2>
+      <p class="up" style="--d:.35s">A la porta del <b>Fan Dim Sum</b> (Laforja 128).</p>
+      <p class="up" style="--d:.6s">Si veniu en cotxe, us les podem portar a la <b>plaça Francesc Macià</b>, on s'hi para millor.</p>
+    </div>
+  </section>
+
+  <!-- 7b temps -->
+  <section class="s sky" data-ms="10000">
+    <div class="vis"><svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid meet" id="wxArt"></svg></div>
+    <div class="txt" id="wxTxt"></div>
+  </section>
+
+
+  <!-- 8 portar -->
+  <section class="s g" data-ms="10000">
+    <div class="txt" style="margin-top:4cqw">
+      <h2 class="up">Què has de portar</h2>
+      <ul class="list">
+        <li class="pop" style="--d:.3s">Abric de veritat<span>A dalt, a 500 metres, fa més fred que a baix</span></li>
+        <li class="pop" style="--d:.7s">Targeta de transport<span>Si en tens, porta-la!</span></li>
+        <li class="pop" style="--d:1.1s">Mòbil carregat<span>Tan sols si en tens i creus que cal</span></li>
+        <li class="pop" style="--d:1.5s">Calçat còmode<span>Caminarem molt</span></li>
+      </ul>
+      <p class="foot fade" style="--d:2.1s">No abandonarem un grup d'adolescents al parc… tot i la temptació 😈. Serem a prop per si els cal res.</p>
+    </div>
+    <div class="vis"><svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMax meet"><text x="180" y="100" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="64" fill="#ffd23f" class="pop" style="--d:2.4s">LOLA 13</text></svg></div>
+  </section>
+</div>
+<div class="hint">Llisca o toca per avançar i tornar · mantén premut per aturar</div>
+</div>
+
+<script>
+{
+if(window.__capture)document.documentElement.classList.add('cap');
+// generated decoration
+let b="";for(let i=0;i<17;i++){const x=i*22+4,y=40+Math.sin(i/16*Math.PI)*26;b+=`<line x1="${x}" y1="${y-8}" x2="${x}" y2="${y}" stroke="#7a0f12" stroke-width="2"/><circle class="bulb" style="--d:${(i%3)*.4}s" cx="${x}" cy="${y+6}" r="6" fill="#ffd23f"/>`}
+document.getElementById('bulbs').innerHTML=b;
+let sp="";for(let a=0;a<360;a+=30){const r=a*Math.PI/180,x=(78*Math.cos(r)).toFixed(1),y=(78*Math.sin(r)).toFixed(1);sp+=`<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#fff" stroke-width="2"/><rect x="${x-8}" y="${y-6}" width="16" height="12" rx="3" fill="${a%60?'#ffd23f':'#fff'}"/>`}
+document.getElementById('spokes').innerHTML=sp;
+{const cx=70,cy=150,rx=52,ry=12,N=24,P=[];for(let k=0;k<=N;k++){const a=k/N*2*Math.PI;P.push([(cx+rx*Math.cos(a)).toFixed(1),(cy+ry*Math.sin(a)).toFixed(1)])}
+const v=P.map(p=>p.join(' ')).join(';');const ns='http://www.w3.org/2000/svg';
+const m=document.createElementNS(ns,'animateTransform');for(const[k,val]of[['attributeName','transform'],['type','translate'],['values',v],['dur','3.6s'],['repeatCount','indefinite']])m.setAttribute(k,val);document.getElementById('avio').appendChild(m);
+for(const[at,i]of[['x2',0],['y2',1]]){const an=document.createElementNS(ns,'animate');for(const[k,val]of[['attributeName',at],['values',P.map(p=>i?(p[1]-8):p[0]).join(';')],['dur','3.6s'],['repeatCount','indefinite']])an.setAttribute(k,val);document.getElementById('avioCable').appendChild(an)}
+const f=document.createElementNS(ns,'animateTransform');for(const[k,val]of[['attributeName','transform'],['type','scale'],['values','-1 1;1 1'],['keyTimes','0;0.5'],['calcMode','discrete'],['dur','3.6s'],['repeatCount','indefinite']])f.setAttribute(k,val);document.getElementById('avioFlip').appendChild(f);}
+let sp2="";for(let a=0;a<360;a+=30){const r=a*Math.PI/180,x=(72*Math.cos(r)).toFixed(1),y=(72*Math.sin(r)).toFixed(1);sp2+=`<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="${y}" r="8" fill="${a%60?'#ffd23f':'#e2352e'}"/>`}
+document.getElementById('spokes2').innerHTML=sp2;
+document.getElementById('skaters').innerHTML=[['#ffd23f','0s'],['#e2352e','-2.6s']].map(([c,b])=>`<g><circle cx="0" cy="-27" r="5.5" fill="#0d2240"/><rect x="-4.5" y="-21" width="9" height="14" rx="3" fill="#0d2240"/><rect x="-6" y="-21" width="12" height="4" rx="2" fill="${c}"/><path d="M-3 -7 L-6 0 M3 -7 L7 -1" stroke="#0d2240" stroke-width="3" stroke-linecap="round"/><animateMotion dur="5.2s" begin="${b}" repeatCount="indefinite" path="M152 212 A64 15 0 1 1 24 212 A64 15 0 1 1 152 212"/></g>`).join('');
+/*WX-START*/const WX={"status":"ok","updated":"07/12 07:44","source":"Meteocat","sky":"sol","tmax":15,"tmin":7,"rain":4,"note":"Sol a tope, però al cim fa uns 4 graus menys: abric sí o sí."};/*WX-END*/
+/*FB-START*/const FB={"status":"pending","t":null,"hum":null,"wind":null,"time":""};/*FB-END*/
+{const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const sun=(x,y,r)=>`<g transform="translate(${x} ${y})"><g class="spin">${Array.from({length:12},(_,k)=>`<rect x="-3" y="${-r-22}" width="6" height="14" rx="3" fill="#ffb800" transform="rotate(${k*30})"/>`).join('')}</g><circle r="${r}" fill="#ffd23f"/></g>`;
+ const cloud=(x,y,k,c)=>`<g transform="translate(${x} ${y}) scale(${k})"><g class="drift"><path d="M-60 20 Q-70 -8 -40 -12 Q-34 -44 0 -40 Q30 -58 48 -26 Q78 -24 72 8 Q72 22 56 22 L-48 22 Q-60 22 -60 20Z" fill="${c}"/></g></g>`;
+ const drops=(x,y)=>Array.from({length:7},(_,k)=>`<rect class="drop" style="--d:${(k*.14).toFixed(2)}s" x="${x-48+k*16}" y="${y}" width="4" height="14" rx="2" fill="#1f5fa8"/>`).join('');
+ const art=document.getElementById('wxArt'),tx=document.getElementById('wxTxt');
+ const draw=W=>{const sky=W.sky||'';
+ if(W.status!=='ok'){
+  art.innerHTML=sun(230,100,46)+cloud(150,140,1.25,'#fff')+`<text x="150" y="152" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="46" fill="#1f5fa8">?</text>`;
+  tx.innerHTML=`<p class="up"><span class="chip">El temps del dissabte 12</span></p><h2 class="up" style="--d:.15s">Quin temps farà?</h2><p class="up" style="--d:.35s">Ara mateix no s'ha pogut carregar la previsió. Torna-ho a provar d'aquí a una estona.</p><p class="wxsrc up" style="--d:.55s">A dalt del Tibidabo sol fer uns graus menys que a la ciutat.</p>`;
+ }else{
+  let a='';
+  if(/sol/.test(sky))a+=sun(sky==='sol'?180:236,sky==='sol'?110:88,sky==='sol'?56:40);
+  if(/nuvol|pluja|tempesta/.test(sky))a+=cloud(sky==='sol_nuvols'?150:180,140,sky==='sol_nuvols'?1:1.35,/pluja|tempesta/.test(sky)?'#b9cfe0':'#fff');
+  if(/nuvols$/.test(sky)&&sky!=='sol_nuvols')a+=cloud(250,92,.8,'#eef6fc');
+  if(/pluja|tempesta/.test(sky))a+=drops(180,182);
+  art.innerHTML=a;
+  tx.innerHTML=`<p class="up"><span class="chip">Previsió per al dissabte 12</span></p><div class="wxbig up" style="--d:.15s">${esc(W.tmax)}° <span style="opacity:.55">/ ${esc(W.tmin)}°</span></div><p class="up" style="--d:.35s">Màxima i mínima a Barcelona${W.rain!=null&&W.rain!==''?` · probabilitat de pluja ${esc(W.rain)}%`:''}.</p>${W.note?`<p class="up" style="--d:.5s">${esc(W.note)}</p>`:''}<p class="wxsrc up" style="--d:.65s">${W.live?`Previsió en directe, es consulta cada cop que obres la invitació. Font: ${esc(W.source)} · ${esc(W.updated)}`:`Font: ${esc(W.source||'Meteocat')} · actualitzat ${esc(W.updated)}`}</p>`;
+ }};
+ draw(WX);
+ /* live forecast: Open-Meteo, no key, CORS ok */
+ const skyOf=c=>c===0?'sol':c<=2?'sol_nuvols':c<=48?'nuvols':c>=95?'tempesta':'pluja';
+ try{fetch('https://api.open-meteo.com/v1/forecast?latitude=41.3874&longitude=2.1686&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FMadrid&start_date=2026-12-12&end_date=2026-12-12')
+  .then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const d=j&&j.daily;if(!d||!d.time||d.time[0]!=='2026-12-12'||d.temperature_2m_max[0]==null)return;
+   const rain=d.precipitation_probability_max?d.precipitation_probability_max[0]:null,sky=skyOf(d.weather_code[0]);
+   const note=(rain!=null&&rain>=40)||sky==='pluja'||sky==='tempesta'?'Porteu paraigua o impermeable: al cim, uns 4 graus menys.':'Al cim fa uns 4 graus menys: abric sí o sí.';
+   const now=new Date(),p=n=>String(n).padStart(2,'0');
+   draw({status:'ok',live:true,source:'Open-Meteo',sky,tmax:Math.round(d.temperature_2m_max[0]),tmin:Math.round(d.temperature_2m_min[0]),rain:rain==null?null:Math.round(rain),note,updated:`consultat ${p(now.getDate())}/${p(now.getMonth()+1)} ${p(now.getHours())}:${p(now.getMinutes())}`})}).catch(()=>{})}catch(e){}
+
+ }
+let po="";{const tr=document.querySelector('#posts').nextElementSibling,len=tr.getTotalLength();for(let l=20;l<len;l+=34){const q=tr.getPointAtLength(l);if(q.x>0&&q.x<360)po+=`<line x1="${q.x.toFixed(1)}" y1="${(q.y+3).toFixed(1)}" x2="${q.x.toFixed(1)}" y2="232" stroke="#fff" stroke-width="3" opacity=".55"/>`}}
+document.getElementById('posts').innerHTML=po;
+let c="",s=7,rnd=()=>(s=s*16807%2147483647)/2147483647,x=0,k=0;
+while(x<360){const w=28+rnd()*34,h=70+rnd()*150;c+=`<rect x="${x}" y="${280-h}" width="${w-3}" height="${h}" fill="#2a3038"/>`;
+ for(let yy=280-h+10;yy<270;yy+=16)for(let xx=x+5;xx<x+w-10;xx+=11){if(rnd()<.62)c+=`<rect class="win" style="--d:${(.2+rnd()*2.6).toFixed(2)}s" x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="6" height="8" fill="#2a3038"/>`;k++}
+ x+=w}
+document.getElementById('city').innerHTML=c;
+
+// story engine: everything is seeked from one clock
+const stage=document.getElementById('stage'),sl=[...stage.querySelectorAll('.s')],D=sl.map(e=>+e.dataset.ms),T=D.reduce((a,v)=>a+v,0);
+const bars=document.getElementById('bars');bars.innerHTML=D.map(()=>'<i><b></b></i>').join('');const fills=[...bars.querySelectorAll('b')];
+const startOf=i=>D.slice(0,i).reduce((a,v)=>a+v,0);
+let cur=-1;
+const seek=t=>{t=Math.max(0,Math.min(t,T-1));let i=0,acc=0;while(i<D.length-1&&t>=acc+D[i]){acc+=D[i];i++}const lt=t-acc;
+ if(i!==cur){sl.forEach((e,n)=>e.classList.toggle('on',n===i));cur=i}
+ fills.forEach((f,n)=>f.style.width=(n<i?100:n>i?0:lt/D[i]*100)+'%');
+ for(const a of sl[i].getAnimations({subtree:true})){a.pause();a.currentTime=lt}
+ for(const g of sl[i].querySelectorAll('svg'))if(g.pauseAnimations){g.pauseAnimations();g.setCurrentTime(lt/1000)}};
+window.seek=seek;window.TOTAL=T;window.SLIDES=D;
+let t=0,play=true,last=0,held=false,down=0;
+const frame=ts=>{if(last&&play&&!held){t+=ts-last;if(t>=T){t=T-1;play=false}}last=ts;seek(t);requestAnimationFrame(frame)};
+const go=i=>{t=startOf(Math.max(0,Math.min(i,D.length-1)));play=true};
+if(window.__capture)seek(0);else requestAnimationFrame(frame);
+let sx=0,sy=0;
+for(const a of stage.querySelectorAll('a'))for(const ev of ['pointerdown','pointerup'])a.addEventListener(ev,e=>e.stopPropagation());
+stage.addEventListener('pointerdown',e=>{held=true;down=performance.now();sx=e.clientX;sy=e.clientY});
+stage.addEventListener('pointerup',e=>{held=false;const dx=e.clientX-sx,dy=e.clientY-sy;
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){go(dx<0?cur+1:cur-1);return}
+ if(performance.now()-down>300)return;const r=stage.getBoundingClientRect();
+ if(e.clientX-r.left<r.width*.3)go(t-startOf(cur)<700?cur-1:cur);else if(!play&&cur===D.length-1)go(0);else go(cur+1)});
+stage.addEventListener('pointerleave',()=>{held=false});stage.addEventListener('pointercancel',()=>{held=false});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);if(e.key===' '){play=!play;e.preventDefault()}});
+}
+</script>
+</body>
+</html>
